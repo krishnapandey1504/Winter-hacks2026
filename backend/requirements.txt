@@ -1,0 +1,8 @@
+# BlanketRun Python Backend (AWS Lambda Handlers + Local API Gateway Proxy Adapter)
+#
+# All handlers use Python 3.11 standard library only (zero third-party runtime wheels)
+# so `sam build` and `sam local start-api` work reliably without platform-specific native builds.
+#
+# For running unit/concurrency tests:
+#   pip install pytest
+# (No AWS SDK or credentials required for local execution.)

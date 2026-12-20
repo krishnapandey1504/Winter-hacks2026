@@ -1,0 +1,65 @@
+/* BlanketRun — Swiss Editorial / Humanitarian Operations Design Tokens */
+
+:root {
+  /* Core Palette (exact spec) */
+  --ivory: #f5f1e8;
+  --paper: #faf7f1;
+  --linen: #ece6d9;
+  --stone: #d8d0c2;
+  --stone-strong: #c2b8a6;
+
+  --charcoal: #202522;
+  --ink-secondary: #434b46;
+  --ink-muted: #626964;
+
+  --terracotta: #d95b36;
+  --terracotta-hover: #bc4826;
+  --terracotta-soft: #f3dfd7;
+  --terracotta-ink: #9c381c;
+
+  --sage: #87917b;
+  --sage-deep: #4c5643;
+  --sage-soft: #e4e8de;
+
+  --amber-ink: #845418;
+  --amber-soft: #f2e5cf;
+
+  --slate-ink: #36454f;
+  --slate-soft: #e0e5e7;
+
+  /* Typography */
+  --font-display: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Scale & spacing (4px Swiss baseline grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+
+  /* Radii — intentionally crisp, editorial, non-pill */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+
+  /* Hairline rules & restrained shadows */
+  --border: 1px solid var(--stone);
+  --border-strong: 1px solid var(--stone-strong);
+  --border-ink: 1px solid var(--charcoal);
+  --shadow-drawer: -12px 0 36px rgba(32, 37, 34, 0.12);
+  --shadow-toast: 0 6px 20px rgba(32, 37, 34, 0.14);
+
+  /* Layout */
+  --container-max: 1360px;
+  --ops-sidebar-w: 244px;
+  --topbar-h: 60px;
+}

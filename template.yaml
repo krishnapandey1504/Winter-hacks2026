@@ -1,0 +1,226 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  BlanketRun - Winter Relief Operations Network (Winter Hacks 2026).
+  AWS SAM template defining API Gateway (BlanketRunApi) and a Python 3.11 Lambda
+  function (BlanketRunApiFunction) packaging only `backend/` for fast, clean builds.
+  Using one router Lambda ensures all 23 API Gateway routes share a single writable
+  SQLite database inside `sam local start-api --warm-containers EAGER` (no AWS account needed).
+
+Globals:
+  Function:
+    Runtime: python3.11
+    Timeout: 15
+    MemorySize: 256
+    CodeUri: backend/
+    Architectures:
+      - x86_64
+    Environment:
+      Variables:
+        BLANKETRUN_RUNTIME: sam-local
+        DB_PATH: /tmp/blanketrun/blanketrun.sqlite3
+        SQLITE_JOURNAL_MODE: DELETE
+        CORS_ALLOW_ORIGIN: "*"
+        AUTO_SEED_DEMO: "true"
+
+Resources:
+  BlanketRunApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      Name: blanketrun-local-api
+      StageName: local
+      Cors:
+        AllowMethods: "'GET,POST,PATCH,PUT,DELETE,OPTIONS'"
+        AllowHeaders: "'Content-Type,Authorization,X-Actor-Name'"
+        AllowOrigin: "'*'"
+
+  BlanketRunApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: blanketrun-api-router
+      Handler: router.lambda_handler
+      Events:
+        # System & Dashboard
+        Health:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BlanketRunApi
+            Path: /api/health
+            Method: GET
+        Stats:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BlanketRunApi
+            Path: /api/stats
+            Method: GET
+        Audit:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BlanketRunApi
+            Path: /api/audit
+            Method: GET
+        ItemTypes:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BlanketRunApi
+            Path: /api/item-types
+            Method: GET
+        ResetDemo:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BlanketRunApi
+            Path: /api/admin/reset-demo
+            Method: POST
+
+        # Donations
+        ListDonations:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BlanketRunApi
+            Path: /api/donations
+            Method: GET
+        CreateDonation:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BlanketRunApi
+            Path: /api/donations
+            Method: POST
+        GetDonation:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BlanketRunApi
+            Path: /api/donations/{id}
+            Method: GET
+
+        # Volunteers & Atomic Pickup Tasks
+        ListVolunteers:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BlanketRunApi
+            Path: /api/volunteers
+            Method: GET
+        CreateVolunteer:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BlanketRunApi
+            Path: /api/volunteers
+            Method: POST
+        ListTasks:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BlanketRunApi
+            Path: /api/tasks
+            Method: GET
+        GetTask:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BlanketRunApi
+            Path: /api/tasks/{id}
+            Method: GET
+        ClaimTask:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BlanketRunApi
+            Path: /api/tasks/{id}/claim
+            Method: POST
+        UpdateTaskStatus:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BlanketRunApi
+            Path: /api/tasks/{id}/status
+            Method: PATCH
+
+        # Shelters & Demand Requests
+        ListShelters:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BlanketRunApi
+            Path: /api/shelters
+            Method: GET
+        CreateShelter:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BlanketRunApi
+            Path: /api/shelters
+            Method: POST
+        ListShelterRequests:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BlanketRunApi
+            Path: /api/shelters/{id}/requests
+            Method: GET
+        CreateShelterRequest:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BlanketRunApi
+            Path: /api/shelters/{id}/requests
+            Method: POST
+        ListAllRequests:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BlanketRunApi
+            Path: /api/requests
+            Method: GET
+        UpdateRequest:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BlanketRunApi
+            Path: /api/requests/{id}
+            Method: PATCH
+
+        # Inventory
+        GetInventory:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BlanketRunApi
+            Path: /api/inventory
+            Method: GET
+        GetInventoryMovements:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BlanketRunApi
+            Path: /api/inventory/movements
+            Method: GET
+
+        # Deterministic Allocation & Distributions
+        ListDistributions:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BlanketRunApi
+            Path: /api/distributions
+            Method: GET
+        ListAllocationRuns:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BlanketRunApi
+            Path: /api/allocations/runs
+            Method: GET
+        PreviewAllocation:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BlanketRunApi
+            Path: /api/allocations/preview
+            Method: POST
+        RunAllocation:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BlanketRunApi
+            Path: /api/allocations/run
+            Method: POST
+        UpdateDistributionStatus:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BlanketRunApi
+            Path: /api/distributions/{id}/status
+            Method: PATCH
+
+Outputs:
+  LocalApiUrl:
+    Description: API Gateway endpoint URL when executed locally via `sam local start-api`
+    Value: !Sub "http://127.0.0.1:3000/"
+  BlanketRunApiId:
+    Description: Logical API Gateway resource reference
+    Value: !Ref BlanketRunApi
+  RouterFunctionName:
+    Description: Logical Lambda router function reference
+    Value: !Ref BlanketRunApiFunction
